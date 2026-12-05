@@ -1,0 +1,662 @@
+{
+  "version": 1,
+  "name": "Task workflow",
+  "phases": [
+    {
+      "id": "understand",
+      "title": "Understand"
+    },
+    {
+      "id": "do",
+      "title": "Do"
+    },
+    {
+      "id": "check",
+      "title": "Check"
+    },
+    {
+      "id": "close",
+      "title": "Close"
+    }
+  ],
+  "steps": [
+    {
+      "id": "intake",
+      "phase": "understand",
+      "title": "Read the task",
+      "goal": "Know what the task is, who gave it, and what done means.",
+      "do": [
+        "Read the task source in full: the message, the whole thread, and every link in it (docs, RFC, PRs).",
+        "Search earlier sessions and the task folders. A part of it can be done already.",
+        "Fill HANDOFF.md: the task in one line, sources, people, done means.",
+        "Tell the user what the task is: the answer first, then 2-3 small diagrams."
+      ],
+      "rules": [
+        "A link you did not open is not read. (An earlier task: the RFC held the real rules.)",
+        "Done means is a list the user can check, not a feeling."
+      ],
+      "gate": [
+        {
+          "type": "section",
+          "file": "HANDOFF.md",
+          "heading": "The task in one line",
+          "min_chars": 30
+        },
+        {
+          "type": "section",
+          "file": "HANDOFF.md",
+          "heading": "Sources",
+          "min_chars": 10
+        },
+        {
+          "type": "section",
+          "file": "HANDOFF.md",
+          "heading": "Done means",
+          "min_chars": 30
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "phase": "understand",
+      "title": "Check what exists today",
+      "goal": "Facts about today's state, each one with its check.",
+      "do": [
+        "Find what exists: code in all repos, the live system, Slack, docs.",
+        "Check the source of truth, not only the code: the admin console, the live site, the real API answer.",
+        "Write each fact in HANDOFF.md under 'What exists today', with its check: the command, the file and line, or the page.",
+        "Write every open point you find in the 'Open points' table."
+      ],
+      "rules": [
+        "Code search is not proof. (An earlier task: the code search missed 2 pages; the admin console had them.)",
+        "No 'probably'. Check it, then write it.",
+        "Shared change: list each public method whose result changes, follow the wrappers, search every caller. (An earlier task: 16 screens were missed.)",
+        "Read the sessions that worked on this before (forks, siblings, a search of past sessions) and the repo's own memory folder. Do not rebuild what a fork already has.",
+        "Name the source of each finding and what it cannot see (calls, 1:1s, release history). Slack alone is not the whole story."
+      ],
+      "gate": [
+        {
+          "type": "section",
+          "file": "HANDOFF.md",
+          "heading": "What exists today",
+          "min_chars": 150,
+          "must_contain_any": [
+            "checked",
+            "verified"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "open-points",
+      "phase": "understand",
+      "title": "Close the open points",
+      "goal": "Every open point has an answer, a test that will answer it, or a real reason to ask.",
+      "do": [
+        "For each open point, in this order: 1. search Slack and docs. 2. if a test can answer it, plan or run the test. 3. only then draft a question.",
+        "Set the status: answered, test, asked, decided (the user decided), dropped (not needed).",
+        "Fill 'Searched' (where you looked) and 'Answer or next' (the answer, the test, or why only a person can answer).",
+        "A question to another team is a draft in messages/. The user sends it or approves the send."
+      ],
+      "rules": [
+        "Check Slack before you raise a question. (User feedback: 'Have you checked if the answers are in the channel?')",
+        "Try before asking. Send results, not questions. (User feedback: 'Why ask if we can try?')",
+        "Other team's code: write the PR and ask for a review. Do not wait for them.",
+        "Before a question to a person: check it against our docs, code and Slack, write where you checked, and drop the answered ones. Ask the user, not a colleague, for the user's own decisions."
+      ],
+      "gate": [
+        {
+          "type": "table",
+          "file": "HANDOFF.md",
+          "heading": "Open points",
+          "column": "Status",
+          "allowed": [
+            "answered",
+            "test",
+            "asked",
+            "decided",
+            "dropped"
+          ],
+          "needs": {
+            "answered": [
+              "Searched",
+              "Answer or next"
+            ],
+            "test": [
+              "Searched",
+              "Answer or next"
+            ],
+            "asked": [
+              "Searched",
+              "Answer or next"
+            ],
+            "decided": [
+              "Answer or next"
+            ],
+            "dropped": [
+              "Answer or next"
+            ]
+          },
+          "allow_empty": true,
+          "filled": [
+            "Point"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "phase": "understand",
+      "title": "Write the plan",
+      "goal": "Small steps, the impact, the toggles, and the before / after checks.",
+      "do": [
+        "Fill PLAN.md. Steps: small steps, one result each, status todo.",
+        "Owner plan: write the goal in your words, the dates you promise (the Dates table), the risks, and your own answer to each open question (\"I suggest X\"). You lead the task, not the PM.",
+        "Places: fill every row of the fixed Places table (dashboard, live site, availability, mobile, POS, roles, server checks, old sites and data, emails, translations). Each row says yes or no and how you checked. A 'yes' row becomes a QA-MATRIX row.",
+        "PM OK: show the PM the owner plan and the places (a Slack draft for the user to send). Paste the link to the PM's written OK. A task with no PM: 'Not needed, because ...'. No code before this.",
+        "Impact table: every screen, caller, role and site the change can touch. 'Found by' says how you found the part: a code search, a caller you followed, the live system.",
+        "Toggles: name the feature toggle for new behavior, or write 'Not needed, because ...'. Toggle off equals today's behavior.",
+        "Before / after checks: what you capture, the same list on both sides (tests, screenshots, data).",
+        "A change with a product runtime: start QA-MATRIX.md, every impacted part x every role.",
+        "Show the plan to the user with small diagrams. Continue. Stop only for: paid things, outside messages, toggle on, a new site, missing access."
+      ],
+      "rules": [
+        "Break nothing: old roles, old sites and old behavior stay the same.",
+        "Smallest diff: no moved, renamed or reordered code.",
+        "Never plan to bend a check (test role, tests, hooks, CI).",
+        "Test through the official path that the owner team gives testers (for example the test steps in their RFC). A console or API call is a shortcut: plan it only as an extra, and name it as a shortcut. (User feedback: 'But why F12? Isn't there an official way?')",
+        "Feature toggles: an FT is not an A/B test; reuse an FT that already covers the change; an FT is removed after GA.",
+        "A UI task with new text: send the new text keys to translation as soon as they exist, before the PR. Translation takes days. (2026-10-25.)",
+        "A change behind a gate touches only the new role or case: key it on a marker of that case, and plan a test for an unrelated custom role.",
+        "Estimate at AI speed: split the work and plan parallel agents; heavy test and build jobs run one at a time with a memory cap. (2026-10-21, 2026-11-06.)",
+        "Three common ownership gaps: status has to be pulled from you, product leads the task instead of you, releases ship with bugs. The owner plan, the Places table and the PM OK answer the last two; the daily status draft answers the first.",
+        "An earlier task missed the live site availability: the Places table is fixed, so a place cannot be forgotten. Never delete a row; write 'no' with the reason.",
+        "Reviewers asked many times: 'did you send to localization?', 'all languages or EN only?', 'did you test it in a preview build?', 'BI?'. These are fixed rows in Places and in RELEASE.md. Answer them before anyone asks.",
+        "Common late surprises: a design review is asked for after the code is written; another team rejects a plan late; a team asks to revert a change made in their repo without telling them. So: a TL / API review link before code, and the owner team's OK before changing their repo."
+      ],
+      "gate": [
+        {
+          "type": "table",
+          "file": "PLAN.md",
+          "heading": "Steps",
+          "column": "Status",
+          "allowed": [
+            "todo",
+            "doing",
+            "done",
+            "dropped"
+          ],
+          "min_rows": 1,
+          "filled": [
+            "Step"
+          ]
+        },
+        {
+          "type": "table",
+          "file": "PLAN.md",
+          "heading": "Impact",
+          "filled": [
+            "Part",
+            "Found by"
+          ],
+          "min_rows": 1
+        },
+        {
+          "type": "section",
+          "file": "PLAN.md",
+          "heading": "Toggles",
+          "min_chars": 15
+        },
+        {
+          "type": "section",
+          "file": "PLAN.md",
+          "heading": "Before / after checks",
+          "min_chars": 40
+        },
+        {
+          "type": "section",
+          "file": "PLAN.md",
+          "heading": "Not in scope",
+          "min_chars": 4
+        },
+        {
+          "type": "section",
+          "file": "PLAN.md",
+          "heading": "Owner plan",
+          "min_chars": 80
+        },
+        {
+          "type": "table",
+          "file": "PLAN.md",
+          "heading": "Dates",
+          "column": "Status",
+          "allowed": [
+            "on track",
+            "at risk",
+            "moved",
+            "done"
+          ],
+          "filled": [
+            "What",
+            "Date"
+          ],
+          "min_rows": 1
+        },
+        {
+          "type": "table",
+          "file": "PLAN.md",
+          "heading": "Places",
+          "column": "Touched?",
+          "allowed": [
+            "yes",
+            "no"
+          ],
+          "filled": [
+            "Place",
+            "Checked by"
+          ],
+          "min_rows": 13
+        },
+        {
+          "type": "section",
+          "file": "PLAN.md",
+          "heading": "PM OK",
+          "min_chars": 20,
+          "must_contain_any": [
+            "slack.com",
+            "not needed, because"
+          ]
+        },
+        {
+          "type": "section",
+          "file": "PLAN.md",
+          "heading": "Places",
+          "min_chars": 40,
+          "must_contain_all": [
+            "dashboard",
+            "live site",
+            "availability",
+            "mobile",
+            "pos",
+            "roles",
+            "server",
+            "old sites",
+            "emails",
+            "localization",
+            "bi events",
+            "preview build",
+            "other teams"
+          ]
+        },
+        {
+          "type": "section",
+          "file": "PLAN.md",
+          "heading": "Tech review",
+          "min_chars": 20,
+          "must_contain_any": [
+            "slack.com",
+            "github.com",
+            "docs.google",
+            "not needed, because"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "before",
+      "phase": "do",
+      "title": "Save the before state",
+      "goal": "The before set is complete before the first change.",
+      "do": [
+        "Run the existing tests before any change. Save the output in evidence/before/.",
+        "Heavy tests: systemd-run --user --scope -p MemoryMax=16G, jest --maxWorkers=4, one at a time.",
+        "Capture the before screens and data from the plan list: same viewport, same data, same account as 'after'.",
+        "No change before this set is complete."
+      ],
+      "rules": [
+        "Never make a before picture from memory or from the design file."
+      ],
+      "gate": [
+        {
+          "type": "files",
+          "dir": "evidence/before",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "phase": "do",
+      "title": "Do the work",
+      "goal": "Every plan step is done and checked.",
+      "do": [
+        "Do each step of PLAN.md. Set its status to done only after you checked it.",
+        "Code: small PRs behind the toggle, tests added, readable for juniors, few comments. Signed commits. Merge master, never rebase, never force push.",
+        "Record each PR: taskflow pr add <url>. After gh pr create, run the pr-ready-loop skill.",
+        "A bug you see in our code: fix it with a test.",
+        "Write each real result in LOG.md."
+      ],
+      "rules": [
+        "The goal, not green: no skipped hooks, no weaker tests, no extra powers on a test role.",
+        "A blocker is a finding. Find the root cause and fix it there.",
+        "Outside actions need the user's OK: Slack sends, toggles, permission system writes, a new site, paid things.",
+        "Repro steps for the user start with the official path. A console step is marked 'shortcut' and says which official step it stands for.",
+        "QA yourself: run it and look at the output, also when the QA step does not apply.",
+        "A tool that other sessions use live: change a copy, check the copy, then copy it over. (Task Workflow, 2026-11-22: a live edit broke a gate for one minute.)",
+        "After 2-3 tries of the same fix with no big gain: measure, name the cause, and try another approach. (2026-10-30.)",
+        "Code in another team's repo follows that repo's style; read 2-3 nearby files first.",
+        "Measure progress per hour; when pushing is allowed for this task, push what is ready so CI runs the heavy suites; give each agent a time limit.",
+        "Keep the Dates table in PLAN.md true every day. A date at risk is written 'at risk' with the new date BEFORE the old date passes. The daily status draft reads this table."
+      ],
+      "gate": [
+        {
+          "type": "table",
+          "file": "PLAN.md",
+          "heading": "Steps",
+          "column": "Status",
+          "allowed": [
+            "done",
+            "dropped"
+          ],
+          "needs": {
+            "dropped": [
+              "Note"
+            ]
+          },
+          "min_rows": 1,
+          "filled": [
+            "Step"
+          ],
+          "rows_at_least_step": "plan"
+        }
+      ],
+      "new_work_after_back": true
+    },
+    {
+      "id": "after",
+      "phase": "do",
+      "title": "Save the after state and compare",
+      "goal": "The same checks as before, compared line by line.",
+      "do": [
+        "Run the same tests again. Save the output in evidence/after/ with the same file names.",
+        "Capture the same screens and data as before.",
+        "Break it on purpose: put the old code back for a moment. The new test must fail. Then restore.",
+        "Check that toggle off equals master.",
+        "Fill evidence/compare.md: one row per check with Before, After, Same?, Note."
+      ],
+      "rules": [
+        "A row that is not the same needs a note: on purpose, or a finding with its root cause.",
+        "A finding goes back to build: taskflow back build --reason '...'.",
+        "Tests and break-on-purpose runs get temp folders, also a temp HOME: broken code must not reach a real folder. (Task Workflow, 2026-11-22: a break run made task files in the home folder.)",
+        "Every number in the compare comes with the query or command that made it. (2026-10-20.)",
+        "Test the whole path the user uses, not only the changed part: what worked before must still work. (2026-10-31, 2026-11-17.)"
+      ],
+      "gate": [
+        {
+          "type": "files",
+          "dir": "evidence/after",
+          "min": 1
+        },
+        {
+          "type": "table",
+          "file": "evidence/compare.md",
+          "heading": "Compare",
+          "column": "Same?",
+          "allowed": [
+            "yes",
+            "no",
+            "on purpose"
+          ],
+          "needs": {
+            "no": [
+              "Note"
+            ],
+            "on purpose": [
+              "Note"
+            ]
+          },
+          "min_rows": 1,
+          "filled": [
+            "Check",
+            "Before",
+            "After"
+          ]
+        }
+      ],
+      "new_work_after_back": true
+    },
+    {
+      "id": "review",
+      "phase": "check",
+      "title": "Two checkers",
+      "goal": "Two agents check the result: one with the context, one without.",
+      "do": [
+        "Start 2 checker agents at the same time. One gets the goal, the plan and the rules. One gets only the result and 'what can go wrong?'.",
+        "Give the context checker the user's dev rules too: readable for juniors, few comments, smallest diff.",
+        "Tell both: do not edit files, send nothing, change no toggle, run no taskflow command (a checker shares this session's id).",
+        "Save their reports: review/with-context.md and review/blind.md.",
+        "Check each finding yourself. Fill review/findings.md: Finding, From, Status, Proof.",
+        "Small fix: fix it here with a test, and write the test name in Proof.",
+        "Big fix: taskflow back build --reason '...'. Then the 2 checkers run again."
+      ],
+      "rules": [
+        "A checker's report is not proof. Check each finding.",
+        "After a big fix round, run the 2 checkers again. (Round 2 often still finds serious bugs.)",
+        "A fix after a checker round is new code. When it changes logic, the 2 checkers read the diff (old vs new) before it goes live, again, until a diff check finds nothing that is worse than before. A text change needs no new check. (Task Workflow, 2026-11-23: 'small fixes' after round 4 made 4 things worse; it took 3 diff checks.)",
+        "When a fix makes a check looser and helps no real case, put the old code back. Compare old and new on real data first. (Task Workflow, 2026-11-23: 13,294 real shell lines, 0 differ.)",
+        "Call a PR \"reviewed\" only after Codex and a review agent both ran on the current head, and each finding was checked. Bots and own comments are no review.",
+        "A human reviewer's question is a change request: change the code unless there is a stated, checked reason. A product or design question goes to the user. (2026-09-07.)"
+      ],
+      "gate": [
+        {
+          "type": "file",
+          "path": "review/with-context.md",
+          "min_bytes": 200,
+          "after_step": "after"
+        },
+        {
+          "type": "file",
+          "path": "review/blind.md",
+          "min_bytes": 200,
+          "after_step": "after"
+        },
+        {
+          "type": "table",
+          "file": "review/findings.md",
+          "heading": "Findings",
+          "column": "Status",
+          "allowed": [
+            "fixed",
+            "not real",
+            "will not fix"
+          ],
+          "needs": {
+            "fixed": [
+              "Proof"
+            ],
+            "not real": [
+              "Proof"
+            ],
+            "will not fix": [
+              "Proof"
+            ]
+          },
+          "allow_empty": true,
+          "filled": [
+            "Finding",
+            "From"
+          ]
+        }
+      ],
+      "new_work_after_back": true
+    },
+    {
+      "id": "pr",
+      "phase": "check",
+      "title": "PRs green and ready",
+      "goal": "The user only clicks Merge.",
+      "do": [
+        "For each PR: run the pr-ready-loop skill.",
+        "CI fails: read the log, find the root cause, fix it. No blind rerun.",
+        "UI change: the Evidence section with before / design / after strips.",
+        "Move the PR from draft to ready when all checks pass. Never merge."
+      ],
+      "rules": [
+        "Never say a PR is green before gh shows it."
+      ],
+      "can_skip": true,
+      "skip_when": "The task has no PR.",
+      "gate": [
+        {
+          "type": "prs",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "qa",
+      "phase": "check",
+      "title": "Full QA",
+      "goal": "Every impacted part x every role is tested on a real site.",
+      "do": [
+        "Fill QA-MATRIX.md: every impacted part x every role. One table column per role, and a line 'Roles: O, FD' that names these columns. While you work a cell can be todo, blocked or fail. The gate allows only pass, n/a and gap (a note in brackets is fine: 'gap (PM decides)').",
+        "Test on the test site with the PR build (build override in my Chrome only).",
+        "Toggle off: before pictures. Toggle on: after pictures.",
+        "Check every UI state live (open, closed, empty, full). Press the real controls.",
+        "A fail or a blocker is a finding: find the root cause, then taskflow back build --reason '...'.",
+        "A 'gap' is a decision for the PM. Write it under 'Open for the user'.",
+        "Fill RELEASE.md (template below): every release check pass or n/a with its proof, and the day 1-2 check plan (which number, where you read it, which day).",
+        "Send the QA report with screenshots to the user first. The user sends it to the PM."
+      ],
+      "rules": [
+        "QA is full QA, not a sample. Do not stop at the first blocker.",
+        "The test role equals the real role. Never add a permission to make a row pass.",
+        "Before a browser test: check which Chrome profile and which extensions are in use, and write it in the log. Results from the wrong profile do not count. Use both profiles when 2 roles are tested.",
+        "QA locally before any GA. (2026-11-22.)",
+        "Test the official path the owner team defined; a console step is a marked shortcut, not the test.",
+        "No FT start, no exposure increase and no A/B start before RELEASE.md passes. A guard hook can deny it. (A retro: a release audience was new users only, and one A/B group saw the old page.)",
+        "Every 'yes' row of the Places table is a QA-MATRIX row. The live site and availability are tested, not assumed.",
+        "Design reviews found 7, 4 and 16 design points after past releases. The designer says OK in writing on the after pictures before the PM test."
+      ],
+      "can_skip": true,
+      "skip_when": "The change has no product runtime (a local tool, docs, research only).",
+      "gate": [
+        {
+          "type": "matrix",
+          "file": "QA-MATRIX.md",
+          "allowed": [
+            "pass",
+            "n/a",
+            "gap"
+          ],
+          "min_rows": 1
+        },
+        {
+          "type": "table",
+          "file": "RELEASE.md",
+          "heading": "Release checks",
+          "column": "Status",
+          "allowed": [
+            "pass",
+            "n/a"
+          ],
+          "filled": [
+            "Check",
+            "Proof"
+          ],
+          "min_rows": 11
+        },
+        {
+          "type": "section",
+          "file": "RELEASE.md",
+          "heading": "Day 1-2 check",
+          "min_chars": 40
+        },
+        {
+          "type": "section",
+          "file": "RELEASE.md",
+          "heading": "Release checks",
+          "min_chars": 40,
+          "must_contain_all": [
+            "audience",
+            "exposure",
+            "localization",
+            "not en only",
+            "bi events",
+            "preview build",
+            "designer"
+          ]
+        },
+        {
+          "type": "section",
+          "file": "RELEASE.md",
+          "heading": "Toggle",
+          "min_chars": 3,
+          "must_contain_any": [
+            "`",
+            "none, because"
+          ]
+        }
+      ],
+      "new_work_after_back": true
+    },
+    {
+      "id": "close",
+      "phase": "close",
+      "title": "Report and hand off",
+      "goal": "The user sees the result. Everything you can do is done; the user is asked only what needs them.",
+      "do": [
+        "Write 'Result' in HANDOFF.md: what is true now, with the proof (evidence files, PR links).",
+        "Write 'Not done, on purpose' and 'Open for the user'. 'Open for the user' has only what needs the user: a decision, an OK for an outside action (a send, a merge, a toggle turn-on, a paid thing), a login. Write each as one question. Do every other step yourself before the close, also the small ones.",
+        "PRs are checked again here: a PR added late, or one that turned red, blocks the close.",
+        "Messages for other people: drafts in messages/, in the Slack layout. The user sends them or approves the send.",
+        "Re-read everything as the reader. Fix old text. Update every file that shows the same data.",
+        "Send the progress page to the user as a file (storyboard.html, or taskflow-storyboard.html when a hand-made storyboard was there).",
+        "Save the lessons: a skill or a guard check for what a script can check, memory for the rest. Add new lessons to workflow.json."
+      ],
+      "rules": [
+        "Never say done before you checked it. Name the check.",
+        "The user's complaint in this task is a workflow change: add it to the step where it belongs.",
+        "The close runs a last check: every closed step must still pass its gate. A step marked done with no proof behind it stops here.",
+        "The user gives the task and does nothing else. Never hand the user a command to run, a file to delete or a check to do. If a guard or hook stops you from a step, find another honest way or say plainly what is left and why. (User, 2026-11-23: 'I'm not going to use anything, I want to give you a task and you will do all of the above and more.')",
+        "Pages for the user: the decision on top, details under \"Read more\"; write as \"I\" when the user is the author; define words like \"safe\". (2026-11-02, 2026-11-25.)",
+        "A short message sent as the user to a colleague reads like a person: a greeting, a few plain sentences, one ask, thanks. A draft for the user's review or a status message to a team uses the team's message layout from CLAUDE.md. Ask before each Slack send, with only that question.",
+        "Keep the Dates table in PLAN.md true every day. A date at risk is written 'at risk' with the new date BEFORE the old date passes. The daily status draft reads this table.",
+        "A status or update line is checked in this turn: no \"almost\", what is merged / in review / not written yet; no \"after X is released\" when I can code against the PR build now; a risk against a hard rule says fixed or the plan. (2026-11-29: \"Can't you write it before?\", \"This was fixed?\")"
+      ],
+      "gate": [
+        {
+          "type": "section",
+          "file": "HANDOFF.md",
+          "heading": "Result",
+          "min_chars": 80
+        },
+        {
+          "type": "section",
+          "file": "HANDOFF.md",
+          "heading": "Not done, on purpose",
+          "min_chars": 4
+        },
+        {
+          "type": "section",
+          "file": "HANDOFF.md",
+          "heading": "Open for the user",
+          "min_chars": 4,
+          "no_work_for_the_user": true
+        },
+        {
+          "type": "prs",
+          "min": 0
+        },
+        {
+          "type": "no_placeholder",
+          "files": [
+            "HANDOFF.md",
+            "PLAN.md"
+          ]
+        }
+      ],
+      "new_work_after_back": true
+    }
+  ]
+}

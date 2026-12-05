@@ -1,0 +1,5 @@
+{
+  "UserPromptSubmit": {"matcher": "", "timeout": 10},
+  "Stop": {"matcher": "", "timeout": 10},
+  "PreToolUse": {"matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit", "timeout": 10}
+}
